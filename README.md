@@ -36,7 +36,7 @@ ping -c 3 192.168.56.101
 
 O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 
-![Teste de conectividade ICMP com ping](../Imagens/1.png)
+![Teste de conectividade ICMP com ping](Imagens/1.png)
 
 ### 2. Varredura de Portas e Serviços (Nmap)
 
