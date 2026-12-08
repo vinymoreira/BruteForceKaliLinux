@@ -1,38 +1,26 @@
 # Documentação de Ataque de Força Bruta em FTP e Reutilização de Credenciais
 
-> **Aviso:** Este documento registra testes realizados em ambiente controlado de laboratório (Kali Linux contra máquina alvo Metasploitable na rede local) com fins exclusivamente educacionais e de conscientização em segurança defensiva.
+> **Aviso:** Este documento registra testes realizados em ambiente controlado de laboratório com Kali Linux contra máquina alvo Metasploitable na rede local com fins exclusivamente educacionais e de conscientização em segurança defensiva.
 
 ---
 
 ## Sumário
 
-1. [Ambiente e Escopo](#ambiente-e-escopo)
-2. [Reconhecimento e Enumeração](#reconhecimento-e-enumeração)
-3. [Preparação das Wordlists](#preparação-das-wordlists)
-4. [Exploração e Validação de Acesso](#exploração-e-validação-de-acesso)
-5. [Vulnerabilidades e Riscos Identificados](#vulnerabilidades-e-riscos-identificados)
-6. [Sugestões de Prevenção e Mitigação](#sugestões-de-prevenção-e-mitigação)
+
+1. [Reconhecimento e Enumeração](#reconhecimento-e-enumeração)
+2. [Preparação das Wordlists](#preparação-das-wordlists)
+3. [Exploração e Validação de Acesso](#exploração-e-validação-de-acesso)
+4. [Vulnerabilidades e Riscos Identificados](#vulnerabilidades-e-riscos-identificados)
+5. [Sugestões de Prevenção e Mitigação](#sugestões-de-prevenção-e-mitigação)
 
 ---
 
-## Ambiente e Escopo
-
-- **Atacante:** `vinicius@kali` (Kali Linux)
-- **Alvo:** `192.168.56.101` (Metasploitable em Oracle VirtualBox)
-- **Protocolo principal analisado:** FTP (porta `21/tcp`)
-- **Impacto secundário observado:** Reutilização de credenciais no serviço SMB (portas `139/tcp` e `445/tcp`)
-
----
 
 ## Reconhecimento e Enumeração
 
 ### 1. Teste de Conectividade (ICMP)
 
 Foi verificada a conectividade com o host alvo utilizando `ping`:
-
-```bash
-ping -c 3 192.168.56.101
-```
 
 O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 
@@ -42,17 +30,6 @@ O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 
 Em seguida, foi executado o `nmap` com detecção de versão (`-sV`) nas portas `21,22,80,445,139`:
 
-```bash
-nmap -sV -p 21,22,80,445,139 192.168.56.101
-```
-
-| Porta | Estado | Serviço | Versão Identificada |
-| :--- | :--- | :--- | :--- |
-| `21/tcp` | `open` | `ftp` | `vsftpd 2.3.4` |
-| `22/tcp` | `open` | `ssh` | `OpenSSH 4.7p1 Debian 8ubuntu1 (protocol 2.0)` |
-| `80/tcp` | `open` | `http` | `Apache httpd 2.2.8 ((Ubuntu) DAV/2)` |
-| `139/tcp` | `open` | `netbios-ssn` | `Samba smbd 3.X - 4.X (workgroup: WORKGROUP)` |
-| `445/tcp` | `open` | `netbios-ssn` | `Samba smbd 3.X - 4.X (workgroup: WORKGROUP)` |
 
 ![Resultado da varredura Nmap](2.png)
 
