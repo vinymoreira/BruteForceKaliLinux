@@ -18,7 +18,7 @@
 
 ## Reconhecimento e Enumeração
 
-### 1. Teste de Conectividade (ICMP)
+### 1. Teste de Conectividade
 
 Foi verificada a conectividade com o host alvo utilizando `ping`:
 
@@ -59,9 +59,9 @@ echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 
 ## Exploração e Validação de Acesso
 
-### 1. Ataque de Dicionário no FTP com Medusa
+### 1. Ataque de força bruta com Medusa
 
-Utilizando o **Medusa v2.3** com 6 threads simultâneas (`-t 6`), foram testadas as combinações de `users.txt` e `pass.txt` contra o módulo `ftp`:
+Foram testadas as combinações de `users.txt` e `pass.txt` contra o módulo `ftp`:
 
 ```bash
 medusa -h 192.168.56.101 -U users.txt -P pass.txt -M ftp -t 6
@@ -94,8 +94,6 @@ Para verificar se a mesma senha era compartilhada entre serviços, foi executado
 ```bash
 smbclient -L //192.168.56.101 -U msfadmin
 ```
-
-*(Uma tentativa anterior com o usuário digitado incorretamente como `msadmin` falhou com `NT_STATUS_LOGON_FAILURE`.)*
 
 Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor `Samba 3.0.20-Debian`, expondo os compartilhamentos `print$`, `tmp`, `opt`, `IPC$`, `ADMIN$` e `msfadmin` (`Home Directories`).
 
