@@ -28,7 +28,7 @@ O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 
 ### 2. Varredura de Portas e Serviços (Nmap)
 
-Em seguida, foi executado o `nmap` com detecção de versão (`-sV`) nas portas `21,22,80,445,139`:
+Em seguida, foi executado o `nmap` nas portas `21,22,80,445,139`. O objetivo é aprender como funcionam ataques ftp, http e smb
 
 
 ![Resultado da varredura Nmap](Imagens/2.png)
