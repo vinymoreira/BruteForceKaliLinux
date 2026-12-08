@@ -37,7 +37,7 @@ Em seguida, foi executado o `nmap` nas portas `21,22,80,445,139`:
 
 ## Preparação das Wordlists
 
-Foram criados dois arquivos de lista simples para o ataque de dicionário:
+Foram criados dois arquivos de lista simples para o ataque de força bruta:
 
 - **`users.txt`** contendo `user`, `msfadmin`, `admin` e `root`:
 
