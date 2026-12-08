@@ -31,7 +31,7 @@ O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 Em seguida, foi executado o `nmap` com detecção de versão (`-sV`) nas portas `21,22,80,445,139`:
 
 
-![Resultado da varredura Nmap](2.png)
+![Resultado da varredura Nmap](Imagens/2.png)
 
 ---
 
@@ -45,7 +45,7 @@ Foram criados dois arquivos de lista simples para o ataque de dicionário:
 echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
 ```
 
-![Criação da lista de usuários users.txt](3.png)
+![Criação da lista de usuários users.txt](Imagens/3.png)
 
 - **`pass.txt`** contendo `123456`, `password`, `qwerty` e `msfadmin`:
 
@@ -53,7 +53,7 @@ echo -e "user\nmsfadmin\nadmin\nroot" > users.txt
 echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 ```
 
-![Criação da lista de senhas pass.txt](4.png)
+![Criação da lista de senhas pass.txt](Imagens/4.png)
 
 ---
 
@@ -73,7 +73,7 @@ O serviço não impôs bloqueio ou limitação de tentativas, permitindo a desco
 ACCOUNT FOUND: [ftp] Host: 192.168.56.101 User: msfadmin Password: msfadmin [SUCCESS]
 ```
 
-![Execução do Medusa descobrindo credenciais válidas no FTP](5.png)
+![Execução do Medusa descobrindo credenciais válidas no FTP](Imagens/5.png)
 
 ### 2. Validação do Acesso FTP
 
@@ -85,7 +85,7 @@ ftp 192.168.56.101
 
 Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login successful.`, concedendo acesso à sessão `ftp>`.
 
-![Login bem-sucedido no servidor FTP](6.png)
+![Login bem-sucedido no servidor FTP](Imagens/6.png)
 
 ### 3. Reutilização de Credenciais no SMB
 
@@ -99,7 +99,7 @@ smbclient -L //192.168.56.101 -U msfadmin
 
 Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor `Samba 3.0.20-Debian`, expondo os compartilhamentos `print$`, `tmp`, `opt`, `IPC$`, `ADMIN$` e `msfadmin` (`Home Directories`).
 
-![Enumeração de compartilhamentos SMB com as mesmas credenciais](7.png)
+![Enumeração de compartilhamentos SMB com as mesmas credenciais](Imagens/7.png)
 
 ---
 
