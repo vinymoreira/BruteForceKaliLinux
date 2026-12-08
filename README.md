@@ -103,11 +103,11 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 
 ## Vulnerabilidades e Riscos Identificados
 
-1. **Credenciais fracas e padrão:** Usuário e senha idênticos (`msfadmin:msfadmin`), facilmente adivinhados em ataques de dicionário.
-2. **Ausência de proteção contra força bruta:** O servidor FTP permitiu múltiplas tentativas paralelas consecutivas sem bloqueio de IP ou atraso progressivo.
+1. Credenciais fracas e padrão;
+2. O servidor FTP permitiu múltiplas tentativas paralelas consecutivas sem bloqueio de IP ou atraso progressivo;
 3. **Uso de FTP sem criptografia:** O protocolo FTP tradicional trafega usuário, senha e arquivos em texto claro, expondo credenciais a interceptação na rede (sniffing).
 4. **Reutilização de credenciais entre serviços:** A mesma senha comprometida no FTP também concedeu acesso ao serviço SMB, ampliando a superfície de impacto.
-5. **Serviços e protocolos legados/vulneráveis:** Presença de versões antigas (`vsftpd 2.3.4`, `Samba 3.0.20-Debian`) e suporte a `SMB1` habilitado.
+
 
 ---
 
@@ -118,7 +118,7 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 - Exigir senhas longas, complexas e únicas por serviço, utilizando gerenciadores de senhas ou autenticação baseada em chaves (quando aplicável).
 - Desabilitar ou remover contas de teste/padrão em ambientes de produção.
 
-### 2. Proteção contra Força Bruta (Rate Limiting e Bloqueio)
+### 2. Proteção contra Força Bruta
 - Implementar ferramentas como **Fail2ban** para monitorar logs de autenticação e bloquear automaticamente IPs após determinado número de falhas consecutivas.
 - Configurar limites de conexão e tentativas no próprio daemon FTP (ou firewall), além de adicionar atraso entre tentativas falhas.
 
