@@ -138,3 +138,57 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 ### 6. Monitoramento e Detecção
 - Centralizar e monitorar logs de autenticação (`/var/log/auth.log`, `/var/log/vsftpd.log`, logs do Samba) para detectar picos de falhas de login (`NT_STATUS_LOGON_FAILURE`, erros `530 Login incorrect`) em tempo real.
 
+  ---
+  ## Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)
+
+### 3.1 Reconhecimento do Formulário Alvo
+
+Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de rede da página de login do DVWA (`http://192.168.56.101/dvwa/login.php`) pelo DevTools do navegador:
+
+- **Método:** `POST` para `login.php`
+- **Campos enviados:** `username`, `password`, `Login=Login`
+- **Indicador de falha na resposta:** mensagem `Login failed`
+
+![Inspeção do formulário de login do DVWA na aba Network](./Captura%20de%20tela%202026-11-10%20045637.png)
+
+### 3.2 Ajustes e Execução do Medusa
+
+Foram realizados testes incrementais com o **Medusa v2.3** utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`) com 6 threads (`-t 6`):
+
+1. **Tentativa com módulo `-M http`:** gerou avisos de método inválido (`Invalid method: PAGE`, `FORM`, `FAIL`) e **falsos positivos**, marcando todas as combinações como `[SUCCESS]`.
+2. **Consulta ao módulo `-M web-form`:** verificação da sintaxe correta de parâmetros (`FORM`, `DENY-SIGNAL`, `FORM-DATA`).
+3. **Ajuste de rota e parâmetros:** correção de erro `404` causado por prefixo incorreto na URL até o formato final com `-m "POST:/dvwa/login.php:username=user&password=pass:F=Login failed"`.
+
+| Tentativa inicial (`-M http`) | Falsos positivos com `-M http` |
+| :---: | :---: |
+| ![Comando inicial medusa -M http](./Captura%20de%20tela%202026-11-10%20044451.png) | ![Saída com falsos positivos no módulo http](./Captura%20de%20tela%202026-11-10%20045849.png) |
+
+| Documentação do módulo `web-form` | Erro 404 por caminho incorreto |
+| :---: | :---: |
+| ![Opções do módulo web-form do Medusa](./Captura%20de%20tela%202026-11-10%20050310.png) | ![Erro 404 no Medusa web-form](./Captura%20de%20tela%202026-11-10%20053314.png) |
+
+Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`:
+
+![Execução ajustada do Medusa com módulo web-form](./Captura%20de%20tela%202026-11-10%20054629.png)
+
+> **Observação técnica:** A análise das imagens também evidencia a importância de validar respostas do servidor (códigos HTTP, redirecionamentos `302` e mensagens de erro) para evitar falsos positivos durante testes automatizados.
+
+### 3.3 Sugestões de Prevenção contra Força Bruta Web
+
+- **Rate Limiting e Bloqueio Temporário:** limitar tentativas de login por IP e por conta (ex.: bloqueio progressivo/exponential backoff após 5 falhas consecutivas).
+- **CAPTCHA / Desafios Anti-Bot:** exigir desafio (ex.: Turnstile/reCAPTCHA) após múltiplas tentativas malsucedidas.
+- **Tokens Anti-CSRF no Login:** incluir tokens únicos por sessão/requisição no formulário de login, dificultando automações simples de requisição `POST`.
+- **Política de Senhas Fortes e MFA:** proibir senhas comuns/vazadas (como `123456`, `password`, `qwerty`) e exigir autenticação multifator.
+- **WAF (Web Application Firewall) e Fail2Ban:** detectar padrões de rajadas de `POST` em endpoints de autenticação e bloquear automaticamente IPs ofensores.
+- **Mensagens de Erro Genéricas e Logging:** retornar respostas consistentes sem vazar se o usuário existe, registrando tentativas falhas em SIEM para alertas em tempo real.
+
+---
+
+## Boas Práticas Gerais de Defesa em Profundidade
+
+- **Camada de Rede:** segmentação de VLANs, firewall restritivo e monitoramento de tráfego anômalo.
+- **Camada de Host:** sistema operacional e pacotes atualizados, menor privilégio, EDR/antivírus ativo e backups offline testados periodicamente.
+- **Camada de Aplicação:** proteção contra força bruta (`rate limit`, MFA, anti-CSRF), validação de entrada e gestão segura de segredos.
+- **Camada Humana:** treinamento contínuo contra engenharia social, phishing e práticas inseguras de armazenamento de senhas.
+
+
