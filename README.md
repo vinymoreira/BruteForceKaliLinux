@@ -149,7 +149,7 @@ Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de
 - **Campos enviados:** `username`, `password`, `Login=Login`
 - **Indicador de falha na resposta:** mensagem `Login failed`
 
-![Inspeção do formulário de login do DVWA na aba Network](./Captura%20de%20tela%202026-11-10%20045637.png)
+![Inspeção do formulário de login do DVWA na aba Network](Imagens/Captura%20de%20tela%202026-11-10%20045637.png)
 
 ### 3.2 Ajustes e Execução do Medusa
 
@@ -161,15 +161,15 @@ Foram realizados testes incrementais com o **Medusa v2.3** utilizando listas de 
 
 | Tentativa inicial (`-M http`) | Falsos positivos com `-M http` |
 | :---: | :---: |
-| ![Comando inicial medusa -M http](./Captura%20de%20tela%202026-11-10%20044451.png) | ![Saída com falsos positivos no módulo http](./Captura%20de%20tela%202026-11-10%20045849.png) |
+| ![Comando inicial medusa -M http](Imagens/Captura%20de%20tela%202026-11-10%20044451.png) | ![Saída com falsos positivos no módulo http](Imagens/Captura%20de%20tela%202026-11-10%20045849.png) |
 
 | Documentação do módulo `web-form` | Erro 404 por caminho incorreto |
 | :---: | :---: |
-| ![Opções do módulo web-form do Medusa](./Captura%20de%20tela%202026-11-10%20050310.png) | ![Erro 404 no Medusa web-form](./Captura%20de%20tela%202026-11-10%20053314.png) |
+| ![Opções do módulo web-form do Medusa](Imagens/Captura%20de%20tela%202026-11-10%20050310.png) | ![Erro 404 no Medusa web-form](Imagens/Captura%20de%20tela%202026-11-10%20053314.png) |
 
 Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`:
 
-![Execução ajustada do Medusa com módulo web-form](./Captura%20de%20tela%202026-11-10%20054629.png)
+![Execução ajustada do Medusa com módulo web-form](Imagens/Captura%20de%20tela%202026-11-10%20054629.png)
 
 > **Observação técnica:** A análise das imagens também evidencia a importância de validar respostas do servidor (códigos HTTP, redirecionamentos `302` e mensagens de erro) para evitar falsos positivos durante testes automatizados.
 
