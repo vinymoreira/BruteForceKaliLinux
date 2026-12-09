@@ -87,9 +87,10 @@ Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login succe
 
 ![Login bem-sucedido no servidor FTP](Imagens/6.png)
 
-### 3. Reutilização de Credenciais no SMB
+### 3. Utilizando as Credenciais no SMB
 
-Para verificar se a mesma senha era compartilhada entre serviços, foi executado o `smbclient` listando os compartilhamentos (`-L`):
+Para verificar se a mesma senha é possível executar o mesmo comando executado para o método FTP, porém trocando o método (-m) para smb. Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
+Neste caso foi executado o comando `smbclient` listando os compartilhamentos (`-L`):
 
 ```bash
 smbclient -L //192.168.56.101 -U msfadmin
