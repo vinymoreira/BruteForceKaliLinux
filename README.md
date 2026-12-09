@@ -89,7 +89,7 @@ Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login succe
 
 ### 3. Utilizando as Credenciais no SMB
 
-Para verificar se a mesma senha é possível executar o mesmo comando executado para o método FTP, porém trocando o método (-m) para smb. Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
+É possível executar o mesmo comando de força bruta utilizado no método ftp trocando o método (-m) para smb para verificar quais são as credenciais desta porta.  Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
 Neste caso foi executado o comando `smbclient` listando os compartilhamentos (`-L`):
 
 ```bash
@@ -154,25 +154,15 @@ Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de
 
 ### 3.2 Ajustes e Execução do Medusa
 
-Foram realizados testes incrementais com o **Medusa v2.3** utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`) com 6 threads (`-t 6`):
+Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`) com 6 threads (`-t 6`), assim como no método ftp, porém alterando estes arquivos para que ele contenha as credencias corretas para a página do DVWA obtidas com uma simples inspeção de página no próprio html da página:
 
-1. **Tentativa com módulo `-M http`:** gerou avisos de método inválido (`Invalid method: PAGE`, `FORM`, `FAIL`) e **falsos positivos**, marcando todas as combinações como `[SUCCESS]`.
-2. **Consulta ao módulo `-M web-form`:** verificação da sintaxe correta de parâmetros (`FORM`, `DENY-SIGNAL`, `FORM-DATA`).
-3. **Ajuste de rota e parâmetros:** correção de erro `404` causado por prefixo incorreto na URL até o formato final com `-m "POST:/dvwa/login.php:username=user&password=pass:F=Login failed"`.
-
-| Tentativa inicial (`-M http`) | Falsos positivos com `-M http` |
-| :---: | :---: |
-| ![Comando inicial medusa -M http](Imagens/Captura%20de%20tela%202026-11-10%20044451.png) | ![Saída com falsos positivos no módulo http](Imagens/Captura%20de%20tela%202026-11-10%20045849.png) |
-
-| Documentação do módulo `web-form` | Erro 404 por caminho incorreto |
-| :---: | :---: |
-| ![Opções do módulo web-form do Medusa](Imagens/Captura%20de%20tela%202026-11-10%20050310.png) | ![Erro 404 no Medusa web-form](Imagens/Captura%20de%20tela%202026-11-10%20053314.png) |
+![Comando inicial medusa -M http](Imagens/Captura%20de%20tela%202026-11-10%20044451.png)
 
 Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`:
 
 ![Execução ajustada do Medusa com módulo web-form](Imagens/Captura%20de%20tela%202026-11-10%20054629.png)
 
-> **Observação técnica:** A análise das imagens também evidencia a importância de validar respostas do servidor (códigos HTTP, redirecionamentos `302` e mensagens de erro) para evitar falsos positivos durante testes automatizados.
+Após a execução do comando, o resultado obtido não foi o esperado pois houve falsos positivos. Lembrando que no caso do DVWA nós sabíamos as credencias préviamente.
 
 ### 3.3 Sugestões de Prevenção contra Força Bruta Web
 
