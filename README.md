@@ -1,4 +1,4 @@
-# Documentação de Ataque de Força Bruta em FTP e Reutilização de Credenciais
+# Documentação de Ataque de Força Bruta (DIO)
 
 > **Aviso:** Este documento registra testes realizados em ambiente controlado de laboratório com Kali Linux contra máquina alvo Metasploitable na rede local com fins exclusivamente educacionais e de conscientização em segurança defensiva.
 
@@ -89,7 +89,9 @@ Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login succe
 
 ### 3. Utilizando as Credenciais no SMB
 
-É possível executar o mesmo comando de força bruta utilizado no método ftp trocando o método (-m) para smb para verificar quais são as credenciais desta porta.  Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
+É possível executar o mesmo comando de força bruta utilizado no método ftp trocando o método (-m) para smb para verificar quais são as credenciais desta porta.
+Nesta parte do curso é ensinado a realizar ataques de spraying de credencial, que consiste em tentar menos senhas para vários usuários, com o objetivo de evitar bloqueios automáticos.
+Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
 Neste caso foi executado o comando `smbclient` listando os compartilhamentos (`-L`):
 
 ```bash
@@ -105,10 +107,8 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 ## Vulnerabilidades e Riscos Identificados
 
 1. Credenciais fracas e padrão;
-2. O servidor FTP permitiu múltiplas tentativas paralelas consecutivas sem bloqueio de IP ou atraso progressivo;
-3. **Uso de FTP sem criptografia:** O protocolo FTP tradicional trafega usuário, senha e arquivos em texto claro, expondo credenciais a interceptação na rede (sniffing).
-4. **Reutilização de credenciais entre serviços:** A mesma senha comprometida no FTP também concedeu acesso ao serviço SMB, ampliando a superfície de impacto.
-
+2. Permissão de múltiplas tentativas paralelas consecutivas sem bloqueio de IP ou atraso progressivo;
+3. Portas abertas para qualquer tentativa de ataque;
 
 ---
 
@@ -119,25 +119,15 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 - Exigir senhas longas, complexas e únicas por serviço, utilizando gerenciadores de senhas ou autenticação baseada em chaves (quando aplicável).
 - Desabilitar ou remover contas de teste/padrão em ambientes de produção.
 
-### 2. Proteção contra Força Bruta
-- Implementar ferramentas como **Fail2ban** para monitorar logs de autenticação e bloquear automaticamente IPs após determinado número de falhas consecutivas.
-- Configurar limites de conexão e tentativas no próprio daemon FTP (ou firewall), além de adicionar atraso entre tentativas falhas.
+### 3. Proteção contra Força Bruta
+- Implementar ferramentas para monitorar logs de autenticação e bloquear automaticamente IPs após determinado número de falhas consecutivas.
+- Configurar limites de conexão e tentativas.
 
-### 3. Substituição do FTP por Protocolos Seguros
-- Desativar o FTP em texto claro sempre que possível e migrar para **SFTP** (sobre SSH) ou **FTPS** (FTP sobre TLS).
-- No caso de SFTP, priorizar autenticação por **chave pública SSH** e desabilitar login por senha e acesso direto do usuário `root`.
 
-### 4. Segmentação de Credenciais e Princípio do Menor Privilégio
+### 4. Verificação de portas e princípio do Menor Privilégio
 - Evitar o compartilhamento de contas locais entre múltiplos serviços (FTP, SMB, SSH).
-- Restringir diretórios acessíveis (ex.: `chroot` no FTP/SFTP) e limitar permissões de leitura/escrita apenas ao estritamente necessário.
-
-### 5. Atualização de Software e Hardening de Rede
-- Manter serviços atualizados (evitando versões conhecidamente vulneráveis como `vsftpd 2.3.4` e `Samba 3.0.20`).
-- Desativar protocolos obsoletos como **SMBv1** (`SMB1`), exigindo **SMBv2/SMBv3** com assinatura/criptografia habilitada.
-- Utilizar regras de firewall para restringir o acesso às portas `21`, `139` e `445` apenas a endereços IP ou sub-redes autorizadas (ou via VPN).
-
-### 6. Monitoramento e Detecção
-- Centralizar e monitorar logs de autenticação (`/var/log/auth.log`, `/var/log/vsftpd.log`, logs do Samba) para detectar picos de falhas de login (`NT_STATUS_LOGON_FAILURE`, erros `530 Login incorrect`) em tempo real.
+- Restringir diretórios acessíveis e limitar permissões de leitura/escrita apenas ao estritamente necessário.
+- Verificar e manter as portas, principalmente as utilizadas neste teste, fechadas.
 
   ---
   ## Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)
@@ -154,7 +144,7 @@ Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de
 
 ### 3.2 Ajustes e Execução do Medusa
 
-Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`) com 6 threads (`-t 6`), assim como no método ftp, porém alterando estes arquivos para que ele contenha as credencias corretas para a página do DVWA obtidas com uma simples inspeção de página no próprio html da página:
+Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`), assim como no método ftp, porém alterando estes arquivos para que ele contenha as credencias corretas para a página do DVWA obtidas com uma simples inspeção de página no próprio html da página:
 
 ![Comando inicial medusa -M http](Imagens/Captura%20de%20tela%202026-11-10%20044451.png)
 
@@ -162,24 +152,16 @@ Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`
 
 ![Execução ajustada do Medusa com módulo web-form](Imagens/Captura%20de%20tela%202026-11-10%20054629.png)
 
-Após a execução do comando, o resultado obtido não foi o esperado pois houve falsos positivos. Lembrando que no caso do DVWA nós sabíamos as credencias préviamente.
+Após a execução do comando, o resultado obtido não foi o esperado pois houve falsos positivos. Lembrando que no caso do DVWA nós sabíamos as credencias previamente. 
+OBS: o que esta documentado aqui foram tentativas diferentes das aulas, porém o máximo que consegui foram estes resultados utilizando tanto os comandos das aulas quanto estes.
 
-### 3.3 Sugestões de Prevenção contra Força Bruta Web
+### 3.3 Sugestões de Prevenção a Força BRUTA em formulários web 
 
-- **Rate Limiting e Bloqueio Temporário:** limitar tentativas de login por IP e por conta (ex.: bloqueio progressivo/exponential backoff após 5 falhas consecutivas).
 - **CAPTCHA / Desafios Anti-Bot:** exigir desafio (ex.: Turnstile/reCAPTCHA) após múltiplas tentativas malsucedidas.
 - **Tokens Anti-CSRF no Login:** incluir tokens únicos por sessão/requisição no formulário de login, dificultando automações simples de requisição `POST`.
-- **Política de Senhas Fortes e MFA:** proibir senhas comuns/vazadas (como `123456`, `password`, `qwerty`) e exigir autenticação multifator.
-- **WAF (Web Application Firewall) e Fail2Ban:** detectar padrões de rajadas de `POST` em endpoints de autenticação e bloquear automaticamente IPs ofensores.
-- **Mensagens de Erro Genéricas e Logging:** retornar respostas consistentes sem vazar se o usuário existe, registrando tentativas falhas em SIEM para alertas em tempo real.
+- **Política de Senhas Fortes:** proibir senhas comuns/vazadas (como `123456`, `password`, `qwerty`) e exigir autenticação multifator.
+- **Mensagens de Erro Genéricas:** retornar respostas consistentes sem vazar se o usuário existe.
 
----
 
-## Boas Práticas Gerais de Defesa em Profundidade
-
-- **Camada de Rede:** segmentação de VLANs, firewall restritivo e monitoramento de tráfego anômalo.
-- **Camada de Host:** sistema operacional e pacotes atualizados, menor privilégio, EDR/antivírus ativo e backups offline testados periodicamente.
-- **Camada de Aplicação:** proteção contra força bruta (`rate limit`, MFA, anti-CSRF), validação de entrada e gestão segura de segredos.
-- **Camada Humana:** treinamento contínuo contra engenharia social, phishing e práticas inseguras de armazenamento de senhas.
 
 
