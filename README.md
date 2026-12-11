@@ -12,7 +12,7 @@
 3. [Exploração e Validação de Acesso](#exploração-e-validação-de-acesso)
 4. [Vulnerabilidades e Riscos Identificados](#vulnerabilidades-e-riscos-identificados)
 5. [Sugestões de Prevenção e Mitigação](#sugestões-de-prevenção-e-mitigação)
-6. [Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)](#ataque-3-força-bruta-em-formulário-web-medusa--dvwa)
+6. [Força Bruta em Formulário Web (Medusa + DVWA)](#Força-bruta-em-formulário-web-medusa--dvwa)
 
 ---
 
@@ -131,9 +131,9 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 - Verificar e manter as portas, principalmente as utilizadas neste teste, fechadas.
 
 ---
-## Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)
+## Força Bruta em Formulário Web (Medusa + DVWA)
 
-### 3.1 Reconhecimento do Formulário Alvo
+### Reconhecimento do Formulário Alvo
 
 Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de rede da página de login do DVWA (`http://192.168.56.101/dvwa/login.php`) pelo DevTools do navegador:
 
@@ -143,7 +143,7 @@ Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de
 
 ![Inspeção do formulário de login do DVWA na aba Network](Imagens/Captura%20de%20tela%202026-11-10%20045637.png)
 
-### 3.2 Ajustes e Execução do Medusa
+### Ajustes e Execução do Medusa
 
 Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`), assim como no método ftp, porém alterando estes arquivos para que eles contenham as credenciais corretas para a página do DVWA, obtidas com uma simples inspeção de página no próprio HTML da página:
 
@@ -156,7 +156,7 @@ Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`
 Após a execução do comando, o resultado obtido não foi o esperado, pois houve falsos positivos. Lembrando que, no caso do DVWA, nós sabíamos as credenciais previamente.
 OBS: o que está documentado aqui foram tentativas diferentes das aulas, porém o máximo que consegui foram estes resultados, utilizando tanto os comandos das aulas quanto estes.
 
-### 3.3 Sugestões de Prevenção à Força Bruta em Formulários Web
+### Sugestões de Prevenção à Força Bruta em Formulários Web
 
 - **CAPTCHA / Desafios Anti-Bot:** exigir desafio (ex.: Turnstile/reCAPTCHA) após múltiplas tentativas malsucedidas.
 - **Tokens Anti-CSRF no Login:** incluir tokens únicos por sessão/requisição no formulário de login, dificultando automações simples de requisição `POST`.
