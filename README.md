@@ -19,7 +19,7 @@
 
 ## Reconhecimento e Enumeração
 
-### 1. Teste de Conectividade
+### Teste de Conectividade
 
 Foi verificada a conectividade com o host alvo utilizando `ping`:
 
@@ -27,7 +27,7 @@ O alvo respondeu aos 3 pacotes enviados com `0%` de perda (`ttl=64`).
 
 ![Teste de conectividade ICMP com ping](Imagens/1.png)
 
-### 2. Varredura de Portas e Serviços (Nmap)
+### Varredura de Portas e Serviços (Nmap)
 
 Em seguida, foi executado o `nmap` nas portas `21,22,80,445,139`:
 
@@ -60,7 +60,7 @@ echo -e "123456\npassword\nqwerty\nmsfadmin" > pass.txt
 
 ## Exploração e Validação de Acesso
 
-### 1. Ataque de força bruta com Medusa
+### Ataque de força bruta com Medusa
 
 Foram testadas as combinações de `users.txt` e `pass.txt` contra o módulo `ftp`:
 
@@ -76,7 +76,7 @@ ACCOUNT FOUND: [ftp] Host: 192.168.56.101 User: msfadmin Password: msfadmin [SUC
 
 ![Execução do Medusa descobrindo credenciais válidas no FTP](Imagens/5.png)
 
-### 2. Validação do Acesso FTP
+### Validação do Acesso FTP
 
 As credenciais obtidas foram confirmadas com uma conexão manual via cliente `ftp`:
 
@@ -88,7 +88,7 @@ Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login succe
 
 ![Login bem-sucedido no servidor FTP](Imagens/6.png)
 
-### 3. Utilizando as Credenciais no SMB
+### Utilizando as Credenciais no SMB
 
 É possível executar o mesmo comando de força bruta utilizado no método ftp, trocando o método (-m) para smb, para verificar quais são as credenciais desta porta.
 Nesta parte do curso, é ensinado a realizar ataques de spraying de credenciais, que consistem em tentar menos senhas para vários usuários, com o objetivo de evitar bloqueios automáticos.
