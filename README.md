@@ -12,6 +12,7 @@
 3. [Exploração e Validação de Acesso](#exploração-e-validação-de-acesso)
 4. [Vulnerabilidades e Riscos Identificados](#vulnerabilidades-e-riscos-identificados)
 5. [Sugestões de Prevenção e Mitigação](#sugestões-de-prevenção-e-mitigação)
+6. [Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)](#ataque-3-força-bruta-em-formulário-web-medusa--dvwa)
 
 ---
 
@@ -89,10 +90,10 @@ Após informar usuário e senha `msfadmin`, o servidor retornou `230 Login succe
 
 ### 3. Utilizando as Credenciais no SMB
 
-É possível executar o mesmo comando de força bruta utilizado no método ftp trocando o método (-m) para smb para verificar quais são as credenciais desta porta.
-Nesta parte do curso é ensinado a realizar ataques de spraying de credencial, que consiste em tentar menos senhas para vários usuários, com o objetivo de evitar bloqueios automáticos.
-Como sabe-se que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
-Neste caso foi executado o comando `smbclient` listando os compartilhamentos (`-L`):
+É possível executar o mesmo comando de força bruta utilizado no método ftp, trocando o método (-m) para smb, para verificar quais são as credenciais desta porta.
+Nesta parte do curso, é ensinado a realizar ataques de spraying de credenciais, que consistem em tentar menos senhas para vários usuários, com o objetivo de evitar bloqueios automáticos.
+Como se sabe que é o mesmo login e senha para todos os métodos, não foi executado o comando novamente.
+Neste caso, foi executado o comando `smbclient` listando os compartilhamentos (`-L`):
 
 ```bash
 smbclient -L //192.168.56.101 -U msfadmin
@@ -119,18 +120,18 @@ Com o usuário `msfadmin`, a autenticação foi aceita via **SMB1** no servidor 
 - Exigir senhas longas, complexas e únicas por serviço, utilizando gerenciadores de senhas ou autenticação baseada em chaves (quando aplicável).
 - Desabilitar ou remover contas de teste/padrão em ambientes de produção.
 
-### 3. Proteção contra Força Bruta
+### 2. Proteção contra Força Bruta
 - Implementar ferramentas para monitorar logs de autenticação e bloquear automaticamente IPs após determinado número de falhas consecutivas.
 - Configurar limites de conexão e tentativas.
 
 
-### 4. Verificação de portas e princípio do Menor Privilégio
+### 3. Verificação de Portas e Princípio do Menor Privilégio
 - Evitar o compartilhamento de contas locais entre múltiplos serviços (FTP, SMB, SSH).
 - Restringir diretórios acessíveis e limitar permissões de leitura/escrita apenas ao estritamente necessário.
 - Verificar e manter as portas, principalmente as utilizadas neste teste, fechadas.
 
-  ---
-  ## Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)
+---
+## Ataque 3: Força Bruta em Formulário Web (Medusa + DVWA)
 
 ### 3.1 Reconhecimento do Formulário Alvo
 
@@ -144,7 +145,7 @@ Antes de configurar a ferramenta de força bruta, foi inspecionado o tráfego de
 
 ### 3.2 Ajustes e Execução do Medusa
 
-Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`), assim como no método ftp, porém alterando estes arquivos para que ele contenha as credencias corretas para a página do DVWA obtidas com uma simples inspeção de página no próprio html da página:
+Foram realizados testes de força bruta utilizando listas de usuários (`users.txt`) e senhas (`pass.txt`), assim como no método ftp, porém alterando estes arquivos para que eles contenham as credenciais corretas para a página do DVWA, obtidas com uma simples inspeção de página no próprio HTML da página:
 
 ![Comando inicial medusa -M http](Imagens/Captura%20de%20tela%202026-11-10%20044451.png)
 
@@ -152,10 +153,10 @@ Execução ajustada do `medusa` com o módulo `web-form` contra `192.168.56.101`
 
 ![Execução ajustada do Medusa com módulo web-form](Imagens/Captura%20de%20tela%202026-11-10%20054629.png)
 
-Após a execução do comando, o resultado obtido não foi o esperado pois houve falsos positivos. Lembrando que no caso do DVWA nós sabíamos as credencias previamente. 
-OBS: o que esta documentado aqui foram tentativas diferentes das aulas, porém o máximo que consegui foram estes resultados utilizando tanto os comandos das aulas quanto estes.
+Após a execução do comando, o resultado obtido não foi o esperado, pois houve falsos positivos. Lembrando que, no caso do DVWA, nós sabíamos as credenciais previamente.
+OBS: o que está documentado aqui foram tentativas diferentes das aulas, porém o máximo que consegui foram estes resultados, utilizando tanto os comandos das aulas quanto estes.
 
-### 3.3 Sugestões de Prevenção a Força BRUTA em formulários web 
+### 3.3 Sugestões de Prevenção à Força Bruta em Formulários Web
 
 - **CAPTCHA / Desafios Anti-Bot:** exigir desafio (ex.: Turnstile/reCAPTCHA) após múltiplas tentativas malsucedidas.
 - **Tokens Anti-CSRF no Login:** incluir tokens únicos por sessão/requisição no formulário de login, dificultando automações simples de requisição `POST`.
